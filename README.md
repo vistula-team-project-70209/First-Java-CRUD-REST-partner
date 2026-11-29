@@ -1,159 +1,150 @@
-# Java and Spring Framework Projects
+# First-Java-CRUD-REST
 
-Two independent Java applications implementing the tasks in [the assignment PDF](Two%20Projects%20Java%20and%20Spring%20Framework%20apps.pdf).
+Spring Boot CRUD application for managing **Customers**, providing both a **Thymeleaf Web GUI** and a **JSON REST API** backed by the same H2/JPA database.
 
-- Task 1; Purpose: Spring MVC greeting page with Thymeleaf and an image; Default port: 8080; Detailed documentation: [Task 1 README](task1/README.md)
-- Task 2; Purpose: Product REST API with Swagger UI, exception handling, and H2/JPA; Default port: 8081; Detailed documentation: [Task 2 README](task2/README.md)
+- **Student ID:** `78453`
+- **Application Name:** `First-Java-CRUD-REST`
+- **Version:** `1.0.0`
+
+---
 
 ## Requirements
 
-- JDK 21 or later, with `java` available in your terminal.
-- Internet access for the first build to download Maven and dependencies.
-- Optional: IntelliJ IDEA and Postman for running and demonstrating the applications.
+- **JDK 21** or newer
+- Maven Wrapper (`.\mvnw.cmd` on Windows, `./mvnw` on macOS/Linux)
 
-Both projects include Maven Wrapper scripts, so a separate Maven installation is unnecessary. Dependencies are stored in each project's ignored `.maven-cache` directory.
+---
 
-## Start the applications
+## Running the Application
 
-Run these commands from the repository root in **separate PowerShell terminals**.
-
-Task 1:
+Start the application from the repository root:
 
 ```powershell
-cd task1
 .\mvnw.cmd spring-boot:run
 ```
 
-Task 2:
+On macOS / Linux:
 
-```powershell
-cd task2
-.\mvnw.cmd spring-boot:run
+```bash
+./mvnw spring-boot:run
 ```
 
-On macOS/Linux, replace `.\mvnw.cmd` with `sh mvnw`. In IntelliJ, import each project's `pom.xml`, reload Maven dependencies, and run `Task1Application` or `FirstRestApiApplication`. Stop a terminal-launched application with Ctrl+C.
+Once running, the application is available at `http://localhost:8080`:
 
-- Task 1 plain-text response; URL: <http://localhost:8080/>
-- Task 1 default greeting; URL: <http://localhost:8080/greeting>
-- Task 1 custom greeting; URL: <http://localhost:8080/greeting?name=Vistula>
-- Task 2 Swagger UI; URL: <http://localhost:8081/swagger-ui/index.html>
-- Task 2 OpenAPI JSON; URL: <http://localhost:8081/v3/api-docs>
-- Task 2 product list; URL: <http://localhost:8081/api/v1/products>
-- Task 2 H2 Console; URL: <http://localhost:8081/console>
+- **Web GUI (Customer Manager):** <http://localhost:8080/customers>
+- **Swagger UI:** <http://localhost:8080/swagger-ui/index.html>
+- **OpenAPI JSON:** <http://localhost:8080/v3/api-docs>
+- **H2 Console:** <http://localhost:8080/console> (JDBC URL: `jdbc:h2:mem:customersdb`, User: `sa`, Password: empty)
 
-Task 2 uses port 8081 so both applications can run together. To use the PDF's port 8080 instead, stop Task 1 and override Task 2's port as described in its README.
+---
 
-## Task 1: Spring MVC greeting
+## Running Tests
 
-The controller demonstrates two response types:
+```powershell
+.\mvnw.cmd test
+```
 
-- GET; Path: `/`; Result: 200, plain text returned through `@ResponseBody`
-- GET; Path: `/greeting`; Result: 200, Thymeleaf HTML displaying `Hello, World!`
-- GET; Path: `/greeting?name=Vistula`; Result: 200, HTML displaying `Hello, Vistula!`
-- GET; Path: `/greeting?name=`; Result: 200, HTML using the default name `World`
-- GET; Path: `/images/vistula.png`; Result: 200, Vistula logo image
-- GET; Path: `/css/style.css`; Result: 200, page stylesheet
+---
 
-The greeting form submits the name as a GET query parameter. The controller adds it to the model, and Thymeleaf renders the page with HTML escaping. The image is extracted from the supplied assignment PDF.
+## API Endpoints
 
-![Task 1 custom greeting](task1/docs/screenshots/manual/greeting-vistula.png)
+All REST endpoints exchange JSON (`Content-Type: application/json`).
 
-See the [Task 1 documentation](task1/README.md) for the code explanation, HTTP examples, and additional screenshots.
+| Method | Endpoint | Description | Status Codes |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/customers` | Return all customers | `200 OK` |
+| `GET` | `/api/customers?name=John` | Filter customers by first or last name (case-insensitive) | `200 OK` |
+| `GET` | `/api/customers/{id}` | Return a customer by ID | `200 OK`, `404 Not Found`, `400 Bad Request` |
+| `POST` | `/api/customers` | Create a new customer | `201 Created`, `400 Bad Request` |
+| `PUT` | `/api/customers/{id}` | Update an existing customer | `200 OK`, `400 Bad Request`, `404 Not Found` |
+| `DELETE` | `/api/customers/{id}` | Delete a customer | `204 No Content`, `404 Not Found` |
+| `GET` | `/api/info` | Return student ID, application name, and version | `200 OK` |
+| `GET` | `/api/customers/statistics` | Return total customer count and contributor student ID *(added via partner PR)* | `200 OK` |
 
-## Task 2: Product REST API
+---
 
-Base URL: `http://localhost:8081`. Send JSON bodies with `Content-Type: application/json`.
+## Example API Requests
 
-- POST; Path: `/api/v1/products`; Example body: `{"name":"Laptop"}`; Success status: 201 Created
-- GET; Path: `/api/v1/products/{id}`; Example body: None; Success status: 200 OK
-- GET; Path: `/api/v1/products`; Example body: None; Success status: 200 OK
-- PUT; Path: `/api/v1/products/{id}`; Example body: `{"name":"Gaming laptop"}`; Success status: 200 OK
-- DELETE; Path: `/api/v1/products/{id}`; Example body: None; Success status: 204 No Content
-
-POST returns a generated ID, the product name, and a Location header. Use that returned ID for later requests. PUT preserves the ID and returns the updated product. GET all returns an empty list when no products exist.
-
-Missing products return **404** with a descriptive JSON message. Invalid names, malformed JSON, invalid URL IDs, and conflicting update IDs return **400**. Names must contain a non-whitespace character and be at most 255 characters long.
-
-Example product response:
-
+### Get application info
+```bash
+curl -i http://localhost:8080/api/info
+```
+Response:
 ```json
 {
-  "id": 1,
-  "name": "Laptop"
+  "studentId": "78453",
+  "applicationName": "First-Java-CRUD-REST",
+  "version": "1.0.0"
 }
 ```
 
-Example missing-product response:
+### List all customers
+```bash
+curl -i http://localhost:8080/api/customers
+```
 
+### Filter customers by name
+```bash
+curl -i "http://localhost:8080/api/customers?name=John"
+```
+
+### Create a customer
+```bash
+curl -i -X POST http://localhost:8080/api/customers \
+  -H "Content-Type: application/json" \
+  -d '{"firstName":"Maria","lastName":"Nowak","email":"maria.nowak@vistula.edu.pl"}'
+```
+
+### Get a customer by ID
+```bash
+curl -i http://localhost:8080/api/customers/1
+```
+
+### Update a customer
+```bash
+curl -i -X PUT http://localhost:8080/api/customers/1 \
+  -H "Content-Type: application/json" \
+  -d '{"firstName":"John","lastName":"Updated","email":"john.updated@example.com"}'
+```
+
+### Delete a customer
+```bash
+curl -i -X DELETE http://localhost:8080/api/customers/1
+```
+
+### Error response example (404 Not Found)
+```bash
+curl -i http://localhost:8080/api/customers/999999
+```
+Response:
 ```json
 {
-  "message": "Product with 999999 not found"
+  "message": "Customer with id 999999 not found"
 }
 ```
 
-![Task 2 Swagger UI](task2/docs/screenshots/manual/swagger-overview.png)
+---
 
-### Demonstrate the API
+## Testing Tools & Documentation
 
-1. Open Swagger UI and expand **Products**.
-2. Execute POST with a product name and copy the generated ID.
-3. Execute GET by ID and GET all to view the product.
-4. Execute PUT to change its name, then GET again to confirm the change.
-5. Inspect the row in H2 Console using the query below.
-6. Execute DELETE, verify 204, and rerun the query to confirm removal.
-7. Repeat GET, PUT, or DELETE with the removed ID to demonstrate 404. Submit a blank name to demonstrate 400 validation.
+- **IntelliJ IDEA HTTP Client:** [`doc/requests.http`](doc/requests.http)
+- **Postman Collection:** [`doc/First-Java-CRUD-REST.postman_collection.json`](doc/First-Java-CRUD-REST.postman_collection.json)
+- **Screenshots directory:** [`doc/`](doc/)
+  - [App & GUI running locally](doc/01-gui-running-locally.png)
+  - [Add customer in GUI](doc/02-gui-add-customer-form.png) / [Customer added in GUI](doc/03-gui-customer-added.png)
+  - [GET `/api/customers`](doc/04-api-get-customers.png)
+  - [GET `/api/info`](doc/05-api-get-info.png)
+  - [GET `/api/customers/{id}`](doc/06-api-get-customer-by-id.png)
+  - [PUT `/api/customers/{id}`](doc/07-api-put-customer.png)
+  - [Filter `GET /api/customers?name=John`](doc/08-api-filter-by-name.png)
+  - [DELETE `/api/customers/{id}`](doc/09-api-delete-customer.png)
+  - [Error `404 Not Found`](doc/10-api-error-404.png)
+  - [POST `/api/customers` (`201 Created`)](doc/11-api-post-customer.png)
+  - [Error `400 Bad Request`](doc/12-api-error-400.png)
 
-For Postman, import the [12-request collection](task2/docs/Product%20API.postman_collection.json) and run its requests in order. It stores the generated product ID automatically and includes response assertions.
+---
 
-### Inspect the database
+## Team Collaboration (Pull Requests)
 
-Open H2 Console and connect with these settings:
-
-- Driver; Value: `org.h2.Driver`
-- JDBC URL; Value: `jdbc:h2:mem:testdb`
-- Username; Value: `sa`
-- Password; Value: Leave empty
-
-```sql
-SELECT id, name FROM products ORDER BY id;
-SELECT COUNT(*) AS product_count FROM products;
-```
-
-The database is in memory and resets when the application restarts. Hibernate logs database queries. More examples are provided in [queries.sql](task2/docs/queries.sql).
-
-![H2 row after updating a product](task2/docs/screenshots/h2-after-update.png)
-
-See the [Task 2 documentation](task2/README.md) for package responsibilities, annotation explanations, error cases, and screenshots showing create, update, and delete effects.
-
-## Build and test
-
-Run each command from the repository root:
-
-```powershell
-cd task1
-.\mvnw.cmd verify
-cd ..\task2
-.\mvnw.cmd verify
-```
-
-- Task 1; Last verified result: 5 tests passed; Coverage: Text response, greeting rendering, defaults, HTML escaping, static assets, application startup
-- Task 2; Last verified result: 7 tests passed; Coverage: CRUD and actual database changes, validation, missing products, lists, OpenAPI, Swagger UI, H2 Console
-
-Integration tests use random HTTP ports. Task 2 tests use a separate in-memory database.
-
-The builds create executable JARs. From the repository root, run either:
-
-```powershell
-java -jar task1/target/task1-0.0.1-SNAPSHOT.jar
-java -jar task2/target/task2-0.0.1-SNAPSHOT.jar
-```
-
-Run them in separate terminals if you want both applications running. If either app is already running, stop its existing process before launching another instance on the same port.
-
-## Repository contents
-
-- `task1/`: MVC application, templates, static files, tests, and screenshots.
-- `task2/`: REST API, database configuration, tests, Postman collection, and screenshots.
-- Each project includes its own `pom.xml`, Maven Wrapper, and README.
-
-Each project has a `.gitignore` excluding build output, dependency caches, logs, and IDE metadata.
+- **Partner PR in this repository (`GET /api/customers/statistics`):** _<add merged PR link here>_
+- **My PR in partner's repository (`GET /api/customers/statistics`):** _<add merged PR link here>_

@@ -1,0 +1,121 @@
+{
+  "info": {
+    "name": "First-Java-CRUD-REST API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "customerId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET Application Info",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/info"
+      }
+    },
+    {
+      "name": "GET All Customers",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customers"
+      }
+    },
+    {
+      "name": "GET Filter Customers by Name",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/customers?name=John",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "customers"],
+          "query": [{ "key": "name", "value": "John" }]
+        }
+      }
+    },
+    {
+      "name": "POST Create Customer",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+              "const data = pm.response.json();",
+              "if (data.id) { pm.collectionVariables.set('customerId', data.id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Maria\",\n  \"lastName\": \"Nowak\",\n  \"email\": \"maria.nowak@vistula.edu.pl\"\n}"
+        },
+        "url": "{{baseUrl}}/api/customers"
+      }
+    },
+    {
+      "name": "GET Customer by ID",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customers/{{customerId}}"
+      }
+    },
+    {
+      "name": "PUT Update Customer",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Maria\",\n  \"lastName\": \"Kowalska\",\n  \"email\": \"maria.kowalska@vistula.edu.pl\"\n}"
+        },
+        "url": "{{baseUrl}}/api/customers/{{customerId}}"
+      }
+    },
+    {
+      "name": "DELETE Customer",
+      "request": {
+        "method": "DELETE",
+        "url": "{{baseUrl}}/api/customers/{{customerId}}"
+      }
+    },
+    {
+      "name": "GET Missing Customer (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customers/999999"
+      }
+    },
+    {
+      "name": "POST Invalid Customer (400)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"\",\n  \"lastName\": \"Doe\",\n  \"email\": \"invalid-email\"\n}"
+        },
+        "url": "{{baseUrl}}/api/customers"
+      }
+    },
+    {
+      "name": "GET Customer Statistics (Partner PR)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/customers/statistics"
+      }
+    }
+  ]
+}

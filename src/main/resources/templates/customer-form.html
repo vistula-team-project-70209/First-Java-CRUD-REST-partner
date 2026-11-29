@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Customer - First-Java-CRUD-REST</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <header class="header">
+        <div class="brand">
+            <img th:src="@{/images/vistula.png}" alt="Vistula University Logo">
+            <div>
+                <h1>Edit Customer #<span th:text="${customerId}">1</span></h1>
+                <p>Changes are immediately visible through the REST API</p>
+            </div>
+        </div>
+        <nav class="nav-links">
+            <a th:href="@{/customers}">Back to List</a>
+        </nav>
+    </header>
+
+    <section class="card">
+        <form th:action="@{/customers/{id}(id=${customerId})}" th:object="${customerForm}" method="post">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="firstName">First Name</label>
+                    <input id="firstName" type="text" th:field="*{firstName}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></span>
+                </div>
+                <div class="field">
+                    <label for="lastName">Last Name</label>
+                    <input id="lastName" type="text" th:field="*{lastName}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></span>
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" th:field="*{email}" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                </div>
+            </div>
+            <div style="margin-top: 1rem; display: flex; gap: 0.75rem;">
+                <button type="submit" class="btn">Save Changes</button>
+                <a th:href="@{/customers}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </section>
+</div>
+</body>
+</html>

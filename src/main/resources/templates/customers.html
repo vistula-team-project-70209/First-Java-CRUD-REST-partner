@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Manager - First-Java-CRUD-REST</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="container">
+    <header class="header">
+        <div class="brand">
+            <img th:src="@{/images/vistula.png}" alt="Vistula University Logo">
+            <div>
+                <h1>Customer Manager</h1>
+                <p>Graphical UI &amp; REST API sharing live H2 database</p>
+            </div>
+        </div>
+        <nav class="nav-links">
+            <a th:href="@{/api/customers}" target="_blank">REST /api/customers</a>
+            <a th:href="@{/api/info}" target="_blank">REST /api/info</a>
+            <a th:href="@{/swagger-ui/index.html}" target="_blank">Swagger UI</a>
+            <a th:href="@{/console}" target="_blank">H2 Console</a>
+        </nav>
+    </header>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
+
+    <section class="card">
+        <h2>Add New Customer</h2>
+        <form th:action="@{/customers}" th:object="${newCustomer}" method="post">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="firstName">First Name</label>
+                    <input id="firstName" type="text" th:field="*{firstName}" placeholder="John" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('firstName')}" th:errors="*{firstName}"></span>
+                </div>
+                <div class="field">
+                    <label for="lastName">Last Name</label>
+                    <input id="lastName" type="text" th:field="*{lastName}" placeholder="Doe" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('lastName')}" th:errors="*{lastName}"></span>
+                </div>
+                <div class="field">
+                    <label for="email">Email</label>
+                    <input id="email" type="email" th:field="*{email}" placeholder="john.doe@example.com" required>
+                    <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                </div>
+            </div>
+            <div style="margin-top: 1rem;">
+                <button type="submit" class="btn">Add Customer</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="toolbar">
+            <h2 style="margin: 0;">Customers (<span th:text="${#lists.size(customers)}">0</span>)</h2>
+            <form th:action="@{/customers}" method="get" class="search-form">
+                <input type="text" name="name" th:value="${nameFilter}" placeholder="Filter by name...">
+                <button type="submit" class="btn btn-sm">Filter</button>
+                <a th:if="${!#strings.isEmpty(nameFilter)}" th:href="@{/customers}" class="btn btn-secondary btn-sm">Reset</a>
+            </form>
+        </div>
+
+        <p th:if="${#lists.isEmpty(customers)}" class="empty">No customers found.</p>
+
+        <table th:unless="${#lists.isEmpty(customers)}">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Email</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="customer : ${customers}">
+                <td th:text="${customer.id}">1</td>
+                <td th:text="${customer.firstName}">John</td>
+                <td th:text="${customer.lastName}">Doe</td>
+                <td th:text="${customer.email}">john.doe@example.com</td>
+                <td class="actions">
+                    <a th:href="@{/customers/{id}/edit(id=${customer.id})}" class="btn btn-secondary btn-sm">Edit</a>
+                    <form th:action="@{/customers/{id}/delete(id=${customer.id})}" method="post">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</div>
+</body>
+</html>

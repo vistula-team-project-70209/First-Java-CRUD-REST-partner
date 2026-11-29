@@ -1,0 +1,56 @@
+### 1. Get Application Info
+GET http://localhost:8080/api/info
+Accept: application/json
+
+### 2. Get All Customers
+GET http://localhost:8080/api/customers
+Accept: application/json
+
+### 3. Filter Customers by Name
+GET http://localhost:8080/api/customers?name=John
+Accept: application/json
+
+### 4. Create a Customer (201 Created)
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "firstName": "Maria",
+  "lastName": "Nowak",
+  "email": "maria.nowak@vistula.edu.pl"
+}
+
+### 5. Get Customer by ID (200 OK)
+GET http://localhost:8080/api/customers/1
+Accept: application/json
+
+### 6. Update Customer (200 OK)
+PUT http://localhost:8080/api/customers/1
+Content-Type: application/json
+
+{
+  "firstName": "John",
+  "lastName": "Updated",
+  "email": "john.updated@example.com"
+}
+
+### 7. Delete Customer (204 No Content)
+DELETE http://localhost:8080/api/customers/1
+
+### 8. Error Response - Missing Customer (404 Not Found)
+GET http://localhost:8080/api/customers/999999
+Accept: application/json
+
+### 9. Error Response - Invalid Payload (400 Bad Request)
+POST http://localhost:8080/api/customers
+Content-Type: application/json
+
+{
+  "firstName": "",
+  "lastName": "Doe",
+  "email": "not-an-email"
+}
+
+### 10. Customer Statistics (implemented by partner via Pull Request)
+GET http://localhost:8080/api/customers/statistics
+Accept: application/json
